@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Müşteri Formu</title>
+</head>
+<body>
+
+  <h2>İletişim Formu</h2>
+
+  <form id="leadForm">
+    <input type="text" id="name" placeholder="Ad Soyad" required><br><br>
+    <input type="email" id="email" placeholder="Email" required><br><br>
+    <input type="tel" id="phone" placeholder="Telefon" required><br><br>
+    <button type="submit">Gönder</button>
+  </form>
+
+  <p id="status"></p>
+
+  <script>
+    const webhookUrl = "https://b24-j1dw53.bitrix24.com.tr/rest/1/q2xxs8mzftwy8mbb/crm.lead.add.json";
+
+    document.getElementById("leadForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const data = {
+        fields: {
+          TITLE: "Web Form Lead",
+          NAME: document.getElementById("name").value,
+          EMAIL: [{ VALUE: document.getElementById("email").value, VALUE_TYPE: "WORK" }],
+          PHONE: [{ VALUE: document.getElementById("phone").value, VALUE_TYPE: "WORK" }]
+        }
+      };
+
+      try {
+        const response = await fetch(webhookUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        document.getElementById("status").innerText = "Başarıyla gönderildi!";
+        console.log(result);
+
+      } catch (error) {
+        document.getElementById("status").innerText = "Hata oluştu!";
+        console.error(error);
+      }
+    });
+  </script>
+
+</body>
+</html>
